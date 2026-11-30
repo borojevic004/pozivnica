@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Christmas Party · Lübeck</title>
-    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="styles.css?v=two-papers-2" />
   </head>
   <body>
     <div class="invitation">
@@ -50,36 +50,82 @@
       </button>
       <div class="letter-stage" id="letter-stage">
         <form class="letter" id="letter-form">
-          <p class="eyebrow">SPECIAL CHRISTMAS CORRESPONDENCE</p>
-          <h2>A solemn party promise</h2>
-          <p>
-            <label for="guest-name">I,</label>
-            <input
-              id="guest-name"
-              name="name"
-              placeholder="your name"
-              autocomplete="name"
-              required
-              maxlength="80"
-              pattern=".*\S.*"
-              aria-label="Your name"
-            />
-            <span
-              >hereby solemnly confirm my attendance at the Christmas
-              Party.</span
-            >
-          </p>
-          <p class="signoff">
-            I promise to bring good cheer, festive spirit,<br />and my very best
-            party mood.
-          </p>
-          <p class="details">DECEMBER 9 · 18:30 · LÜBECK OFFICE</p>
-          <button type="submit" id="send-letter">SEAL &amp; CONTINUE ✉</button>
-          <p class="note">
-            Next, confirm your name in Google Forms. Your RSVP is saved when you
-            click Submit there.
-          </p>
+          <section id="paper-one" class="paper-step">
+            <p class="eyebrow">YOUR PARTY PROMISE · 1 / 2</p>
+            <h2>A solemn party promise</h2>
+            <p>
+              <label for="guest-name">I,</label
+              ><input
+                id="guest-name"
+                name="name"
+                placeholder="your name"
+                autocomplete="name"
+                required
+                maxlength="80"
+                pattern=".*\S.*"
+                aria-label="Your name"
+              /><span
+                >hereby solemnly confirm my attendance at the Christmas
+                Party.</span
+              >
+            </p>
+            <p class="signoff">
+              I promise to bring good cheer, festive spirit,<br />and my very
+              best party mood.
+            </p>
+            <p class="details">DECEMBER 9 · 18:30 · LÜBECK OFFICE</p>
+            <button type="button" id="next-paper">NEXT: A LITTLE NOTE →</button>
+          </section>
+          <section id="paper-two" class="paper-step" hidden>
+            <p class="eyebrow">A NOTE FOR THE HOSTS · 2 / 2</p>
+            <h2>One little thing…</h2>
+            <p class="notes-intro">
+              Dear party team,<br />before we celebrate, here’s anything you
+              should know.
+            </p>
+            <div class="notes-field">
+              <label for="guest-notes"
+                >Any allergies, dietary requirements, or anything we should keep
+                in mind? <span>(optional)</span></label
+              ><textarea
+                id="guest-notes"
+                name="notes"
+                rows="4"
+                maxlength="2000"
+                placeholder="Let us know here…"
+              ></textarea>
+            </div>
+            <p class="signoff">
+              With festive wishes,<br /><span id="notes-signature"></span>
+            </p>
+            <div class="paper-navigation">
+              <button type="button" id="previous-paper">← BACK</button
+              ><button type="submit" id="send-letter">SEAL &amp; SEND ✉</button>
+            </div>
+            <p class="note">
+              Both your letter and this note will be sent to the party
+              organiser.
+            </p>
+          </section>
         </form>
+        <div class="paper-stack" aria-hidden="true">
+          <article class="packed-paper packed-letter">
+            <small>CHRISTMAS PARTY</small>
+            <h3>A solemn party promise</h3>
+            <p id="packed-name"></p>
+            <p>
+              I hereby confirm my attendance.<br />With festive spirit and good
+              cheer.
+            </p>
+            <span>December 9 · Lübeck Office</span>
+          </article>
+          <article class="packed-paper packed-note">
+            <small>A NOTE FOR THE HOSTS</small>
+            <h3>One little thing…</h3>
+            <p id="packed-notes"></p>
+            <span>With festive wishes ✨</span>
+          </article>
+        </div>
         <div class="envelope" aria-hidden="true">
           <div class="envelope-back"></div>
           <div class="envelope-front"></div>
@@ -89,32 +135,28 @@
       </div>
       <p id="mail-status" role="status" aria-live="polite"></p>
       <div class="final-message" id="final-message" hidden>
-        <h2 id="google-form-heading" tabindex="-1">One last step!</h2>
+        <div class="celebration-icon">🎄✨</div>
+        <h2 id="confirmation-heading" tabindex="-1">
+          Signed, sealed, delivered!
+        </h2>
         <p>
-          <span class="name" id="confirmed-name"></span>, click
-          <strong>Submit</strong> in the form below to save your RSVP.
+          <span class="name" id="confirmed-name"></span>, your RSVP is saved.<br />See
+          you at the Christmas Party!
         </p>
-        <iframe
-          id="google-form-frame"
-          title="Christmas Party RSVP — Google Forms"
-          src="about:blank"
-        ></iframe>
-        <p class="form-help">
-          If the form does not load,
-          <a
-            id="google-form-link"
-            href="https://docs.google.com/forms/d/e/1FAIpQLSdFFUB6-KQ4D2oZ20NPoj-7Gm8W5z22dP0hhu_rIIoTNvp3Tw/viewform"
-            target="_blank"
-            rel="noopener noreferrer"
-            >open it in a new tab</a
-          >.
+        <p><strong>December 9 · 18:30 · Lübeck Office</strong></p>
+        <button type="button" id="close">BACK TO THE PARTY</button>
+      </div>
+      <div id="connection-fallback" hidden>
+        <p>
+          Automatic sending is not connected yet. You can still submit your RSVP
+          using the Google form.
         </p>
-        <p class="form-help">
-          After Google confirms your submission, come back and celebrate!
-        </p>
-        <button type="button" id="close">BACK TO THE PARTY 🎉</button>
+        <a id="google-form-link" target="_blank" rel="noopener noreferrer"
+          >Open the RSVP form</a
+        >
       </div>
     </dialog>
-    <script src="app.js"></script>
+    <script src="config.js?v=two-papers-2"></script>
+    <script src="app.js?v=two-papers-2"></script>
   </body>
 </html>
