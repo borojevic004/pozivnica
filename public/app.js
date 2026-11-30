@@ -266,7 +266,6 @@ async function animateLetter(name) {
   document.querySelector("#confirmed-name").textContent = name;
   finalMessage.hidden = false;
   dismissButton.hidden = false;
-  showConfetti();
   document.querySelector("#confirmation-heading").focus();
 }
 
@@ -315,4 +314,5 @@ dismissButton.addEventListener("click", () => {
 });
 closeButton.addEventListener("click", () => {
   letterDialog.close();
+  requestAnimationFrame(() => showConfetti());
 });
