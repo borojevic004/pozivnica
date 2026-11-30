@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Christmas Party · Lübeck</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="invitation">
+      <div
+        class="logo"
+        role="img"
+        aria-label="Schüler*innen Helfen Leben"
+      ></div>
+      <img class="tree" src="assets/christmas-tree.png" alt="" />
+      <img class="cookie" src="assets/gingerbread.png" alt="" />
+      <main>
+        <h1>Christmas Party</h1>
+        <p>
+          You’re invited to the most amazing, spectacular, fun and engaging
+          Christmas Party since… Last Christmas (yes, the one I gave you my
+          heart, but the very next day… well you know the drill)!
+        </p>
+        <p>
+          The Party will be in the Lübeck Office, on December 9th starting from
+          18.30 and going on until you can bear it (great responsibility, not
+          going to lie)
+        </p>
+        <p>Click on one of the buttons below and confirm your presence!</p>
+        <div class="actions">
+          <button id="yes">YES! I’LL BE THERE</button>
+          <button
+            id="no"
+            aria-label="No, I won’t be there — playful runaway button"
+          >
+            NO, I WON’T BE THERE
+          </button>
+        </div>
+      </main>
+    </div>
+    <dialog id="success" aria-label="Your Christmas party letter">
+      <button
+        type="button"
+        class="dismiss"
+        id="dismiss"
+        aria-label="Close letter"
+      >
+        ×
+      </button>
+      <div class="letter-stage" id="letter-stage">
+        <form class="letter" id="letter-form">
+          <p class="eyebrow">SPECIAL CHRISTMAS CORRESPONDENCE</p>
+          <h2>A solemn party promise</h2>
+          <p>
+            <label for="guest-name">I,</label>
+            <input
+              id="guest-name"
+              name="name"
+              placeholder="your name"
+              autocomplete="name"
+              required
+              maxlength="80"
+              pattern=".*\S.*"
+              aria-label="Your name"
+            />
+            <span
+              >hereby solemnly confirm my attendance at the Christmas
+              Party.</span
+            >
+          </p>
+          <p class="signoff">
+            I promise to bring good cheer, festive spirit,<br />and my very best
+            party mood.
+          </p>
+          <p class="details">DECEMBER 9 · 18:30 · LÜBECK OFFICE</p>
+          <button type="submit" id="send-letter">SEAL &amp; SEND ✉</button>
+          <p class="note">
+            Your name will be shared with the party organiser to record your
+            attendance.
+          </p>
+        </form>
+        <div class="envelope" aria-hidden="true">
+          <div class="envelope-back"></div>
+          <div class="envelope-front"></div>
+          <div class="flap"></div>
+          <img class="seal" src="assets/heart-seal.png" alt="Heart sticker" />
+        </div>
+      </div>
+      <p id="mail-status" role="status" aria-live="polite"></p>
+      <div class="final-message" id="final-message" hidden>
+        <div style="font-size: 54px">🎄✨</div>
+        <h2>Consider it sealed!</h2>
+        <p>
+          <span class="name" id="confirmed-name"> </span>, your festive promise
+          is official.<br />See you at the Christmas Party!
+        </p>
+        <p>
+          <strong>December 9 · 18:30 · Lübeck Office</strong>
+        </p>
+        <button type="button" id="close">BACK TO THE PARTY</button>
+      </div>
+    </dialog>
+    <script src="app.js"></script>
+  </body>
+</html>

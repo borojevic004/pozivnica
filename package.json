@@ -1,0 +1,9 @@
+{
+  "name": "christmas-party-invitation",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npx wrangler pages dev public",
+    "test": "node tests/verify.mjs"
+  }
+}
