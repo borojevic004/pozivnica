@@ -5,6 +5,7 @@ const letterDialog = document.querySelector("#success");
 const stage = document.querySelector("#letter-stage");
 const form = document.querySelector("#letter-form");
 const nameInput = document.querySelector("#guest-name");
+const notesInput = document.querySelector("#guest-notes");
 const statusMessage = document.querySelector("#mail-status");
 const finalMessage = document.querySelector("#final-message");
 const dismissButton = document.querySelector("#dismiss");
@@ -15,6 +16,7 @@ const googleFormUrl =
 const pause = (milliseconds) =>
   new Promise((resolve) => setTimeout(resolve, milliseconds));
 let sending = false;
+let lastRequest = null;
 
 // Keep the playful NO button away from the pointer and the YES button.
 function moveNoButton(event) {
@@ -68,17 +70,32 @@ window.addEventListener("resize", () => {
 
 function showConfetti() {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  for (let i = 0; i < 60; i++) {
-    const piece = document.createElement("span");
-    piece.className = "spark";
-    piece.textContent = ["✦", "❄", "★"][i % 3];
-    piece.style.left = `${Math.random() * 100}vw`;
-    piece.style.color = ["#f4d486", "#fff", "#8c94ff"][i % 3];
-    piece.style.fontSize = `${12 + Math.random() * 20}px`;
-    piece.style.animationDelay = `${Math.random() * 0.5}s`;
-    document.body.append(piece);
-    setTimeout(() => piece.remove(), 3500);
-  }
+  const burst = () => {
+    for (let i = 0; i < 90; i++) {
+      const piece = document.createElement("span");
+      piece.className = "confetti-burst";
+      piece.textContent = ["✦", "●", "■", "★", "❄"][i % 5];
+      piece.style.color = ["#ffb1d1", "#ffe28a", "#fff", "#959bff", "#a2d7ab"][
+        i % 5
+      ];
+      piece.style.fontSize = 9 + Math.random() * 18 + "px";
+      piece.style.setProperty(
+        "--dx",
+        (Math.random() - 0.5) * innerWidth * 1.5 + "px",
+      );
+      piece.style.setProperty(
+        "--dy",
+        -(100 + Math.random() * innerHeight * 0.7) + "px",
+      );
+      piece.style.setProperty("--turn", (Math.random() - 0.5) * 1080 + "deg");
+      piece.style.animationDuration = 1.7 + Math.random() * 1.2 + "s";
+      document.body.append(piece);
+      setTimeout(() => piece.remove(), 3200);
+    }
+  };
+  burst();
+  setTimeout(burst, 180);
+  setTimeout(burst, 380);
 }
 
 function openLetter() {
@@ -90,19 +107,101 @@ function openLetter() {
   nameInput.setCustomValidity("");
   sendButton.disabled = false;
   nameInput.disabled = false;
+  notesInput.disabled = false;
+  document.querySelector("#connection-fallback").hidden = true;
   dismissButton.hidden = false;
   letterDialog.showModal();
   nameInput.focus();
 }
 
-// Google Forms handles submission. Prefill the same name without storing secrets.
-function prepareGoogleForm(name) {
-  const url = new URL(googleFormUrl);
-  url.searchParams.set("usp", "pp_url");
-  url.searchParams.set("entry.1637323259", name);
-  document.querySelector("#google-form-link").href = url.toString();
-  url.searchParams.set("embedded", "true");
-  document.querySelector("#google-form-frame").src = url.toString();
+// POST sends the private reply. JSONP checks only a random receipt ID.
+function readReceipt(endpoint, requestId) {
+  return new Promise((resolve, reject) => {
+    const callback = "rsvp_" + crypto.randomUUID().replaceAll("-", "");
+    const script = document.createElement("script");
+    const cleanup = () => {
+      script.remove();
+      delete window[callback];
+      clearTimeout(timer);
+    };
+    const timer = setTimeout(() => {
+      cleanup();
+      reject(new Error("Receipt timed out."));
+    }, 12000);
+    window[callback] = (data) => {
+      cleanup();
+      resolve(data.status);
+    };
+    script.onerror = () => {
+      cleanup();
+      reject(new Error("Could not check receipt."));
+    };
+    const url = new URL(endpoint);
+    url.searchParams.set("callback", callback);
+    url.searchParams.set("requestId", requestId);
+    url.searchParams.set("_", Date.now());
+    script.src = url.toString();
+    document.head.append(script);
+  });
+}
+
+async function saveReply(name, notes) {
+  const endpoint = window.RSVP_CONFIG?.scriptUrl?.trim();
+  if (!endpoint) {
+    const url = new URL(googleFormUrl);
+    url.searchParams.set("usp", "pp_url");
+    url.searchParams.set("entry.1637323259", name);
+    url.searchParams.set("entry.1351902017", notes || "None");
+    document.querySelector("#google-form-link").href = url.toString();
+    document.querySelector("#connection-fallback").hidden = false;
+    throw new Error(
+      "Automatic sending is not connected yet. Use the RSVP form below.",
+    );
+  }
+  if (!/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/.test(endpoint))
+    throw new Error("The RSVP connection needs to be configured.");
+  const signature = JSON.stringify([name, notes]);
+  if (!lastRequest || lastRequest.signature !== signature)
+    lastRequest = { signature, id: crypto.randomUUID() };
+  const requestId = lastRequest.id;
+  const body = new URLSearchParams({ name, notes, requestId, website: "" });
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 20000);
+  try {
+    await fetch(endpoint, {
+      method: "POST",
+      mode: "no-cors",
+      credentials: "omit",
+      body,
+      signal: controller.signal,
+    });
+  } catch {
+    /* Check receipt even if the network response was lost. */
+  } finally {
+    clearTimeout(timeout);
+  }
+  for (let attempt = 0; attempt < 15; attempt++) {
+    try {
+      const status = await readReceipt(endpoint, requestId);
+      if (status === "saved") return;
+      if (status === "error")
+        throw new Error(
+          "RSVPs are currently closed. Please contact the organiser.",
+        );
+      if (status === "not_configured")
+        throw new Error("The organiser needs to run the Google script setup.");
+    } catch (error) {
+      if (
+        !error.message.includes("receipt") &&
+        !error.message.includes("Receipt")
+      )
+        throw error;
+    }
+    await pause(1500);
+  }
+  throw new Error(
+    "We could not confirm your RSVP yet. Please try again or contact the organiser.",
+  );
 }
 
 // Fold the letter, slide it inside, seal the envelope, then fly away.
@@ -127,7 +226,8 @@ async function animateLetter(name) {
   document.querySelector("#confirmed-name").textContent = name;
   finalMessage.hidden = false;
   dismissButton.hidden = false;
-  document.querySelector("#google-form-heading").focus();
+  showConfetti();
+  document.querySelector("#confirmation-heading").focus();
 }
 
 form.addEventListener("submit", async (event) => {
@@ -142,16 +242,18 @@ form.addEventListener("submit", async (event) => {
   sending = true;
   sendButton.disabled = true;
   nameInput.disabled = true;
-  statusMessage.textContent = "Preparing your letter…";
+  notesInput.disabled = true;
+  statusMessage.textContent = "Sending your RSVP…";
   try {
-    prepareGoogleForm(name);
+    await saveReply(name, notesInput.value.trim());
     nameInput.blur();
     await animateLetter(name);
-  } catch {
+  } catch (error) {
     statusMessage.textContent =
-      "The form could not be opened. Please try again.";
+      error.message || "Your RSVP could not be saved. Please try again.";
     sendButton.disabled = false;
     nameInput.disabled = false;
+    notesInput.disabled = false;
   } finally {
     sending = false;
   }
@@ -167,5 +269,4 @@ dismissButton.addEventListener("click", () => {
 });
 closeButton.addEventListener("click", () => {
   letterDialog.close();
-  showConfetti();
 });

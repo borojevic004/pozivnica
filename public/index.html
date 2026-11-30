@@ -73,11 +73,23 @@
             I promise to bring good cheer, festive spirit,<br />and my very best
             party mood.
           </p>
+          <div class="notes-field">
+            <label for="guest-notes"
+              >Any allergies, dietary requirements, or anything we should keep
+              in mind? <span>(optional)</span></label
+            ><textarea
+              id="guest-notes"
+              name="notes"
+              rows="3"
+              maxlength="2000"
+              placeholder="Let us know here…"
+            ></textarea>
+          </div>
           <p class="details">DECEMBER 9 · 18:30 · LÜBECK OFFICE</p>
-          <button type="submit" id="send-letter">SEAL &amp; CONTINUE ✉</button>
+          <button type="submit" id="send-letter">SEAL &amp; SEND ✉</button>
           <p class="note">
-            Next, confirm your name in Google Forms. Your RSVP is saved when you
-            click Submit there.
+            Your name and any notes will be shared with the party organiser to
+            prepare for your visit.
           </p>
         </form>
         <div class="envelope" aria-hidden="true">
@@ -89,32 +101,28 @@
       </div>
       <p id="mail-status" role="status" aria-live="polite"></p>
       <div class="final-message" id="final-message" hidden>
-        <h2 id="google-form-heading" tabindex="-1">One last step!</h2>
+        <div class="celebration-icon">🎄✨</div>
+        <h2 id="confirmation-heading" tabindex="-1">
+          Signed, sealed, delivered!
+        </h2>
         <p>
-          <span class="name" id="confirmed-name"></span>, click
-          <strong>Submit</strong> in the form below to save your RSVP.
+          <span class="name" id="confirmed-name"></span>, your RSVP is saved.<br />See
+          you at the Christmas Party!
         </p>
-        <iframe
-          id="google-form-frame"
-          title="Christmas Party RSVP — Google Forms"
-          src="about:blank"
-        ></iframe>
-        <p class="form-help">
-          If the form does not load,
-          <a
-            id="google-form-link"
-            href="https://docs.google.com/forms/d/e/1FAIpQLSdFFUB6-KQ4D2oZ20NPoj-7Gm8W5z22dP0hhu_rIIoTNvp3Tw/viewform"
-            target="_blank"
-            rel="noopener noreferrer"
-            >open it in a new tab</a
-          >.
+        <p><strong>December 9 · 18:30 · Lübeck Office</strong></p>
+        <button type="button" id="close">BACK TO THE PARTY</button>
+      </div>
+      <div id="connection-fallback" hidden>
+        <p>
+          Automatic sending is not connected yet. You can still submit your RSVP
+          using the Google form.
         </p>
-        <p class="form-help">
-          After Google confirms your submission, come back and celebrate!
-        </p>
-        <button type="button" id="close">BACK TO THE PARTY 🎉</button>
+        <a id="google-form-link" target="_blank" rel="noopener noreferrer"
+          >Open the RSVP form</a
+        >
       </div>
     </dialog>
+    <script src="config.js"></script>
     <script src="app.js"></script>
   </body>
 </html>
