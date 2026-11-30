@@ -16,6 +16,11 @@ const googleFormUrl =
 const pause = (milliseconds) =>
   new Promise((resolve) => setTimeout(resolve, milliseconds));
 let sending = false;
+let currentPaper = 1;
+const firstPaper = document.querySelector("#paper-one");
+const secondPaper = document.querySelector("#paper-two");
+const nextButton = document.querySelector("#next-paper");
+const backButton = document.querySelector("#previous-paper");
 let lastRequest = null;
 
 // Keep the playful NO button away from the pointer and the YES button.
@@ -104,6 +109,11 @@ function openLetter() {
   finalMessage.hidden = true;
   statusMessage.textContent = "";
   form.reset();
+  currentPaper = 1;
+  firstPaper.hidden = false;
+  secondPaper.hidden = true;
+  nextButton.disabled = false;
+  backButton.disabled = false;
   nameInput.setCustomValidity("");
   sendButton.disabled = false;
   nameInput.disabled = false;
@@ -113,6 +123,29 @@ function openLetter() {
   letterDialog.showModal();
   nameInput.focus();
 }
+
+function nextPaper() {
+  if (!nameInput.value.trim()) {
+    nameInput.setCustomValidity("Please enter your name.");
+    nameInput.reportValidity();
+    return;
+  }
+  if (!nameInput.reportValidity()) return;
+  currentPaper = 2;
+  firstPaper.hidden = true;
+  secondPaper.hidden = false;
+  document.querySelector("#notes-signature").textContent =
+    nameInput.value.trim();
+  notesInput.focus();
+}
+nextButton.addEventListener("click", nextPaper);
+backButton.addEventListener("click", () => {
+  if (sending) return;
+  currentPaper = 1;
+  firstPaper.hidden = false;
+  secondPaper.hidden = true;
+  nameInput.focus();
+});
 
 // POST sends the private reply. JSONP checks only a random receipt ID.
 function readReceipt(endpoint, requestId) {
@@ -209,7 +242,14 @@ async function animateLetter(name) {
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const wait = (duration) => pause(reducedMotion ? 120 : duration);
   dismissButton.hidden = true;
-  statusMessage.textContent = "Folding your festive promise…";
+  document.querySelector("#packed-name").textContent = name;
+  document.querySelector("#packed-notes").textContent =
+    notesInput.value.trim() ||
+    "No special requests — just looking forward to the party!";
+  stage.classList.add("packing");
+  statusMessage.textContent = "Putting your letter and note together…";
+  await wait(850);
+  statusMessage.textContent = "Folding both papers…";
   stage.classList.add("folding");
   await wait(800);
   stage.classList.add("inserting");
@@ -233,6 +273,10 @@ async function animateLetter(name) {
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
   if (sending) return;
+  if (currentPaper === 1) {
+    nextPaper();
+    return;
+  }
   const name = nameInput.value.trim();
   if (!name) {
     nameInput.setCustomValidity("Please enter your name.");
@@ -241,6 +285,7 @@ form.addEventListener("submit", async (event) => {
   }
   sending = true;
   sendButton.disabled = true;
+  backButton.disabled = true;
   nameInput.disabled = true;
   notesInput.disabled = true;
   statusMessage.textContent = "Sending your RSVP…";
@@ -252,6 +297,7 @@ form.addEventListener("submit", async (event) => {
     statusMessage.textContent =
       error.message || "Your RSVP could not be saved. Please try again.";
     sendButton.disabled = false;
+    backButton.disabled = false;
     nameInput.disabled = false;
     notesInput.disabled = false;
   } finally {

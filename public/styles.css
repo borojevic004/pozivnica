@@ -525,3 +525,116 @@ dialog button {
     display: none;
   }
 }
+
+/* Two sheets, one envelope */
+.paper-step {
+  animation: paper-arrival 0.35s ease-out;
+}
+.paper-navigation {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.paper-navigation button {
+  min-width: 130px;
+}
+.letter #previous-paper {
+  background: transparent;
+  color: #713044;
+  border: 1px solid #d6b97e;
+}
+.letter .notes-intro {
+  font-size: 17px;
+  text-align: left;
+}
+.paper-stack {
+  display: none;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  perspective: 900px;
+}
+.packed-paper {
+  position: absolute;
+  top: 35px;
+  left: 10%;
+  width: 80%;
+  min-height: 260px;
+  padding: 24px;
+  background: #fffdf5;
+  border: 1px solid #d6b97e;
+  box-shadow: 0 8px 30px #50262b20;
+  text-align: left;
+  transition:
+    transform 0.8s,
+    opacity 0.6s;
+  transform-origin: center;
+}
+.packed-paper small {
+  font: 9px Arial;
+  letter-spacing: 0.15em;
+  color: #82724d;
+}
+.packed-paper h3 {
+  font: 24px Georgia;
+  color: #294c3b;
+}
+.packed-paper p {
+  font: 15px/1.7 Georgia;
+  color: #713044;
+  overflow-wrap: anywhere;
+  max-height: 100px;
+  overflow: hidden;
+}
+.packed-paper span {
+  font: 11px Arial;
+  color: #82724d;
+}
+.packed-letter {
+  z-index: 2;
+  transform: translate(-12px, -5px) rotate(-9deg);
+}
+.packed-note {
+  z-index: 3;
+  transform: translate(14px, 80px) rotate(7deg);
+  background: #fff8e9;
+}
+.packing .letter {
+  visibility: hidden;
+}
+.packing .paper-stack {
+  display: block;
+  z-index: 4;
+}
+.folding .packed-letter {
+  transform: translate(-7px, 40px) rotate(-4deg) rotateX(55deg) scale(0.7);
+}
+.folding .packed-note {
+  transform: translate(7px, 70px) rotate(4deg) rotateX(55deg) scale(0.7);
+}
+.inserting .packed-paper {
+  transform: translate(0, 180px) scale(0.42, 0.12);
+  opacity: 0;
+}
+.inserting .packed-note {
+  transition-delay: 0.15s;
+}
+@keyframes paper-arrival {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .paper-step {
+    animation: none;
+  }
+  .packed-paper {
+    transition: none;
+  }
+}
