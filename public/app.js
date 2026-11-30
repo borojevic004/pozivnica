@@ -10,17 +10,11 @@ const finalMessage = document.querySelector("#final-message");
 const dismissButton = document.querySelector("#dismiss");
 const sendButton = document.querySelector("#send-letter");
 const closeButton = document.querySelector("#close");
-const previewMode = location.protocol === "file:";
+const googleFormUrl =
+  "https://docs.google.com/forms/d/e/1FAIpQLSdFFUB6-KQ4D2oZ20NPoj-7Gm8W5z22dP0hhu_rIIoTNvp3Tw/viewform";
 const pause = (milliseconds) =>
   new Promise((resolve) => setTimeout(resolve, milliseconds));
 let sending = false;
-let temporaryRequestId;
-
-// Opening index.html directly lets you preview the animations without a database.
-if (previewMode) {
-  document.querySelector(".letter .note").textContent =
-    "Preview only — your name will not be saved.";
-}
 
 // Keep the playful NO button away from the pointer and the YES button.
 function moveNoButton(event) {
@@ -101,34 +95,14 @@ function openLetter() {
   nameInput.focus();
 }
 
-// Reuse the same identifier when retrying, so a failed response cannot duplicate a reply.
-function getRequestId() {
-  try {
-    const existing = localStorage.getItem("christmas-rsvp-id");
-    if (existing) return existing;
-    const id = crypto.randomUUID();
-    localStorage.setItem("christmas-rsvp-id", id);
-    return id;
-  } catch {
-    return (temporaryRequestId ??= crypto.randomUUID());
-  }
-}
-
-async function saveReply(name) {
-  if (previewMode) return;
-  const session = await fetch("/api/session", {
-    cache: "no-store",
-    signal: AbortSignal.timeout(15000),
-  });
-  if (!session.ok) throw new Error("Could not open RSVP session.");
-  const { token } = await session.json();
-  const response = await fetch("/api/rsvp", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "X-RSVP-Token": token },
-    body: JSON.stringify({ name, requestId: getRequestId() }),
-    signal: AbortSignal.timeout(15000),
-  });
-  if (!response.ok) throw new Error("Could not save RSVP.");
+// Google Forms handles submission. Prefill the same name without storing secrets.
+function prepareGoogleForm(name) {
+  const url = new URL(googleFormUrl);
+  url.searchParams.set("usp", "pp_url");
+  url.searchParams.set("entry.1637323259", name);
+  document.querySelector("#google-form-link").href = url.toString();
+  url.searchParams.set("embedded", "true");
+  document.querySelector("#google-form-frame").src = url.toString();
 }
 
 // Fold the letter, slide it inside, seal the envelope, then fly away.
@@ -149,14 +123,11 @@ async function animateLetter(name) {
   statusMessage.textContent = "Off to the party!";
   await wait(1150);
   stage.hidden = true;
-  statusMessage.textContent = previewMode
-    ? "Preview complete — no RSVP has been saved."
-    : "";
+  statusMessage.textContent = "";
   document.querySelector("#confirmed-name").textContent = name;
   finalMessage.hidden = false;
   dismissButton.hidden = false;
-  showConfetti();
-  closeButton.focus();
+  document.querySelector("#google-form-heading").focus();
 }
 
 form.addEventListener("submit", async (event) => {
@@ -171,16 +142,14 @@ form.addEventListener("submit", async (event) => {
   sending = true;
   sendButton.disabled = true;
   nameInput.disabled = true;
-  statusMessage.textContent = previewMode
-    ? "Preparing your letter…"
-    : "Saving your RSVP…";
+  statusMessage.textContent = "Preparing your letter…";
   try {
-    await saveReply(name);
+    prepareGoogleForm(name);
     nameInput.blur();
     await animateLetter(name);
   } catch {
     statusMessage.textContent =
-      "Your RSVP could not be saved. Please try again.";
+      "The form could not be opened. Please try again.";
     sendButton.disabled = false;
     nameInput.disabled = false;
   } finally {
@@ -196,4 +165,7 @@ letterDialog.addEventListener("cancel", (event) => {
 dismissButton.addEventListener("click", () => {
   if (!sending) letterDialog.close();
 });
-closeButton.addEventListener("click", () => letterDialog.close());
+closeButton.addEventListener("click", () => {
+  letterDialog.close();
+  showConfetti();
+});

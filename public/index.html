@@ -74,10 +74,10 @@
             party mood.
           </p>
           <p class="details">DECEMBER 9 · 18:30 · LÜBECK OFFICE</p>
-          <button type="submit" id="send-letter">SEAL &amp; SEND ✉</button>
+          <button type="submit" id="send-letter">SEAL &amp; CONTINUE ✉</button>
           <p class="note">
-            Your name will be shared with the party organiser to record your
-            attendance.
+            Next, confirm your name in Google Forms. Your RSVP is saved when you
+            click Submit there.
           </p>
         </form>
         <div class="envelope" aria-hidden="true">
@@ -89,16 +89,30 @@
       </div>
       <p id="mail-status" role="status" aria-live="polite"></p>
       <div class="final-message" id="final-message" hidden>
-        <div style="font-size: 54px">🎄✨</div>
-        <h2>Consider it sealed!</h2>
+        <h2 id="google-form-heading" tabindex="-1">One last step!</h2>
         <p>
-          <span class="name" id="confirmed-name"> </span>, your festive promise
-          is official.<br />See you at the Christmas Party!
+          <span class="name" id="confirmed-name"></span>, click
+          <strong>Submit</strong> in the form below to save your RSVP.
         </p>
-        <p>
-          <strong>December 9 · 18:30 · Lübeck Office</strong>
+        <iframe
+          id="google-form-frame"
+          title="Christmas Party RSVP — Google Forms"
+          src="about:blank"
+        ></iframe>
+        <p class="form-help">
+          If the form does not load,
+          <a
+            id="google-form-link"
+            href="https://docs.google.com/forms/d/e/1FAIpQLSdFFUB6-KQ4D2oZ20NPoj-7Gm8W5z22dP0hhu_rIIoTNvp3Tw/viewform"
+            target="_blank"
+            rel="noopener noreferrer"
+            >open it in a new tab</a
+          >.
         </p>
-        <button type="button" id="close">BACK TO THE PARTY</button>
+        <p class="form-help">
+          After Google confirms your submission, come back and celebrate!
+        </p>
+        <button type="button" id="close">BACK TO THE PARTY 🎉</button>
       </div>
     </dialog>
     <script src="app.js"></script>
